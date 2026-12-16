@@ -33,4 +33,8 @@ flutter run
 Release signing reads `android/key.properties`; without it release builds
 are left unsigned (as F-Droid expects).
 
+`.github/workflows/play-release.yml` builds the signed Google Play AAB on
+every push to master and uploads it to the Play internal testing track once
+its secrets are set (listed at the top of that file).
+
 See [docs/MIGRATION_PLAN.md](docs/MIGRATION_PLAN.md) for the Flutter 3 migration notes.
