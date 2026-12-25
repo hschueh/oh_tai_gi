@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:oh_tai_gi/db/vocabulary.dart';
 import 'package:oh_tai_gi/db/vocabulary_list.dart';
 import 'package:oh_tai_gi/destination.dart';
 import 'package:oh_tai_gi/utils/otg_config.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+/// The privacy policy shared by all our apps, opened at this app's section.
+final Uri privacyPolicyUrl =
+    Uri.parse('https://hi.itshoso.com/privacy/#oh-tai-gi');
 
 class ConfigurationPage extends StatefulWidget {
   const ConfigurationPage({super.key, required this.destination});
@@ -51,6 +57,19 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('學習紀錄已清空')));
+  }
+
+  Future<void> _openPrivacyPolicy() async {
+    var opened = false;
+    try {
+      opened = await launchUrl(privacyPolicyUrl,
+          mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      // No browser installed: show the address below instead.
+    }
+    if (opened || !mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('無法開啟瀏覽器：$privacyPolicyUrl')));
   }
 
   Widget _settingRow(String label, String value, Color color,
@@ -111,6 +130,7 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
               },
             ),
             _settingRow('清空學習紀錄', '清空', Colors.cyan, _clearLearningHistory),
+            _settingRow('隱私權政策', '查看', Colors.cyan, _openPrivacyPolicy),
           ],
         ),
       ),
