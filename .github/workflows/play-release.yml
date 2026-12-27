@@ -1,9 +1,10 @@
 name: Play release
 
 # Builds a signed release AAB (for Google Play) and APK (to sideload) of the
-# Google Play flavor after every push to master, and uploads the AAB to the Play
-# internal testing track when the Play secrets are set. Pull requests that touch
-# this file only check that the build still works; they never upload anything.
+# Google Play flavor, and uploads the AAB to the Play internal testing track when
+# the Play secrets are set. Runs only when started by hand: Actions tab > Play
+# release > Run workflow. Pull requests that touch this file only check that the
+# build still works; they never upload anything.
 # The F-Droid flavor is untouched: ci.yml keeps building it unsigned.
 #
 # Repository secrets (Settings > Secrets and variables > Actions):
@@ -18,8 +19,6 @@ name: Play release
 #   PLAY_RELEASE_STATUS          completed (default) or draft
 
 on:
-  push:
-    branches: [master]
   pull_request:
     paths:
       - .github/workflows/play-release.yml
@@ -102,6 +101,7 @@ jobs:
       - run: flutter build apk --release --build-number="$VERSION_CODE"
 
       - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: oh-tai-gi-play-${{ env.VERSION_CODE }}
           path: |
